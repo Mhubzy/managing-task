@@ -2,11 +2,20 @@
 
 use App\Models\User;
 
-test('guests are redirected to login', function () {
+test('Guests are redirected to login', function () {
     $this->get('/tasks')->assertRedirect('/login');
 });
 
-test('a user cannot view another users task', function () {
+test('The owner can view their own task.', function () {
+    $owner = User::factory()->create();
+    $task = $owner->tasks()->create(['title' => 'Private task']);
+
+    $this->actingAs($owner)
+        ->get(route('tasks.show', $task))
+        ->assertOk();
+});
+
+test('A user cannot view another users task', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
     $task = $owner->tasks()->create(['title' => 'Private task']);
@@ -16,7 +25,18 @@ test('a user cannot view another users task', function () {
         ->assertForbidden();
 });
 
-test('a user cannot update another users task', function () {
+test('Creating a task saves the user\'s id', function () {
+    $user = User::factory()->create();
+    $task = $user->tasks()->create(['title' => 'Private task']);
+
+    $this->actingAs($user)
+        ->post(route('tasks.store', $task));
+        // ->assertForbidden();
+
+        $this->assertDatabaseHas('tasks', ['user_id' => $user->id]);
+});
+
+test('A user cannot update another users task', function () {
     $owner = User::factory()->create();
     $intruder = User::factory()->create();
     $task = $owner->tasks()->create(['title' => 'Original']);
@@ -27,3 +47,40 @@ test('a user cannot update another users task', function () {
 
     $this->assertDatabaseHas('tasks', ['id' => $task->id, 'title' => 'Original']);
 });
+
+test('Each user sees only their own task', function () {
+    $owner = User::factory()->create();
+    $other = User::factory()->create();
+    $owner->tasks()->create(['title' => 'Owner task']);
+    $other->tasks()->create(['title' => 'Other task']);
+
+    $this->actingAs($owner)
+        ->get(route('tasks.index'))
+        ->assertSee('Owner task')
+        ->assertDontSee('Other task');
+});
+
+test('A user cannot delete another users task', function () {
+    $owner = User::factory()->create();
+    $intruder = User::factory()->create();
+    $task = $owner->tasks()->create(['title' => 'Original']);
+
+    $this->actingAs($intruder)
+        ->DELETE(route('tasks.destroy', $task))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('tasks', ['id' => $task->id]);
+});
+
+test('A user cannot change status of another users task', function () {
+    $owner = User::factory()->create();
+    $intruder = User::factory()->create();
+    $task = $owner->tasks()->create(['title' => 'Original', 'status' => 'pending']);
+
+    $this->actingAs($intruder)
+        ->PATCH(route('tasks.updateStatus', $task))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('tasks', ['id' => $task->id, 'title' => 'Original', 'status' => 'pending']);
+});
+

@@ -29,10 +29,10 @@ test("Creating a task saves the user's id", function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('tasks.store', ['title' => 'New Task']))
+        ->post(route('tasks.store'), ['title' => 'New Task'])
         ->assertRedirect(route('tasks.index'));
 
-        $this->assertDatabaseHas('tasks', ['title' => 'New Task', 'user_id' => $user->id]);
+    $this->assertDatabaseHas('tasks', ['title' => 'New Task', 'user_id' => $user->id]);
 });
 
 test('A user cannot update another users task', function () {

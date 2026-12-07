@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Task Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A task management web app built with Laravel. Users register an account, log in, and manage their own to-do list: create tasks with a due date, edit them, mark them completed or pending, and delete them. Every user can only see and change their own tasks.
 
-## About Laravel
+Authentication and authorization are built by hand with Laravel's own tools, without a starter kit such as Breeze.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Register, log in and log out, with "Remember me" support
+- Pages are protected with `guest` and `auth` middleware
+- Create, view, edit and delete tasks
+- Each task has a title, description, due date and status (pending or completed)
+- Mark a task as completed or pending with one click
+- Form validation with clear error messages
+- Each user sees only their own tasks
+- Opening, editing, deleting or changing the status of another user's task is blocked (403 Forbidden) by a policy
+- Automated feature tests (Pest)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Built With
 
-## Learning Laravel
+- Laravel 13 (MVC, Eloquent ORM, migrations, form requests, policies)
+- Blade templates and a shared layout component
+- Tailwind CSS (via Vite)
+- MySQL (SQLite also works)
+- Pest (testing)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requirements
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 or higher and Composer
+- Node.js and npm
+- MySQL or SQLite
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Mhubzy/managing-task.git
+cd managing-task
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Then set up a database.
 
-## Contributing
+**SQLite:**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+touch database/database.sqlite
+```
 
-## Code of Conduct
+Make sure `DB_CONNECTION=sqlite` is set in `.env`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**MySQL:** create an empty database named `managing_task`, then set these in `.env`:
 
-## Security Vulnerabilities
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=managing_task
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Then:
 
-## License
+```bash
+php artisan migrate
+npm run build
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Running the App
+
+```bash
+php artisan serve
+```
+
+Open http://localhost:8000 and register an account to start adding tasks.
+
+While developing, run `npm run dev` in a second terminal so Tailwind styles update as you edit. If you use Laravel Herd, the app is served automatically at `managing-task.test`.
+
+## Running the Tests
+
+```bash
+php artisan test
+```
+
+The tests use an in-memory SQLite database, so they never touch your real data. They check that:
+
+- guests are redirected to the login page
+- an owner can view their own task
+- another user gets 403 when viewing, updating, deleting or changing the status of someone else's task, and nothing changes in the database
+- each user sees only their own tasks
+- creating a task saves the logged-in user's id
+
+## Project Structure
+
+| Part | File |
+|---|---|
+| Models | `app/Models/Task.php`, `app/Models/User.php` |
+| Controllers | `app/Http/Controllers/TaskController.php`, `RegisterController.php`, `LoginController.php` |
+| Form requests | `app/Http/Requests/TaskRequest.php`, `RegisterRequest.php` |
+| Policy | `app/Policies/TaskPolicy.php` |
+| Routes | `routes/web.php` |
+| Views | `resources/views/tasks/`, `resources/views/auth/` |
+| Layout | `resources/views/components/layout.blade.php` |
+| Tests | `tests/Feature/TaskAuthorizationTest.php` |
+
+## How Task Privacy Works
+
+Each task stores the id of the user who owns it in a `user_id` column, linked to the `users` table. The task list loads only the logged-in user's tasks through `Auth::user()->tasks()`, and new tasks are created through the same relationship, so the owner can't be faked from the form.
+
+For a single task, the controller calls `Gate::authorize()` before it shows, edits, deletes or changes the status of a task. `TaskPolicy` allows the action only when the task's `user_id` matches the logged-in user's id. Otherwise Laravel stops the request with a 403 Forbidden error.
+
+## Author
+
+Adeshina Mubarak (Mhubzy)

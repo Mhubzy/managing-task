@@ -92,6 +92,8 @@ The tests use an in-memory SQLite database, so they never touch your real data. 
 - another user gets 403 when viewing, updating, deleting or changing the status of someone else's task, and nothing changes in the database
 - each user sees only their own tasks
 - creating a task saves the logged-in user's id
+- redirects guests to register
+- logged-in users end up on the task list.
 
 ## Project Structure
 

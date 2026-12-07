@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-test('Guests are redirected to register', function () {
+test('Guests are redirected to login', function () {
     $this->get('/tasks')->assertRedirect('/login');
 });
 
@@ -80,7 +80,7 @@ test('A user cannot delete another users task', function () {
     $task = $owner->tasks()->create(['title' => 'Original']);
 
     $this->actingAs($intruder)
-        ->DELETE(route('tasks.destroy', $task))
+        ->delete(route('tasks.destroy', $task))
         ->assertForbidden();
 
     $this->assertDatabaseHas('tasks', ['id' => $task->id]);
@@ -92,7 +92,7 @@ test('A user cannot change status of another users task', function () {
     $task = $owner->tasks()->create(['title' => 'Original', 'status' => 'pending']);
 
     $this->actingAs($intruder)
-        ->PATCH(route('tasks.updateStatus', $task))
+        ->patch(route('tasks.updateStatus', $task))
         ->assertForbidden();
 
     $this->assertDatabaseHas('tasks', ['id' => $task->id, 'title' => 'Original', 'status' => 'pending']);

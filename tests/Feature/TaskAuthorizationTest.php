@@ -25,15 +25,14 @@ test('A user cannot view another users task', function () {
         ->assertForbidden();
 });
 
-test('Creating a task saves the user\'s id', function () {
+test("Creating a task saves the user's id", function () {
     $user = User::factory()->create();
-    $task = $user->tasks()->create(['title' => 'Private task']);
 
     $this->actingAs($user)
-        ->post(route('tasks.store', $task));
-        // ->assertForbidden();
+        ->post(route('tasks.store', ['title' => 'New Task']))
+        ->assertRedirect(route('tasks.index'));
 
-        $this->assertDatabaseHas('tasks', ['user_id' => $user->id]);
+        $this->assertDatabaseHas('tasks', ['title' => 'New Task', 'user_id' => $user->id]);
 });
 
 test('A user cannot update another users task', function () {

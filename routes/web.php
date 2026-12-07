@@ -5,7 +5,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\TaskController;
 
-Route::redirect('/', '/login');
+Route::redirect('/', '/register');
 
 Route::middleware('guest')->group(function () {
     //Routes for Registration

@@ -2,8 +2,23 @@
 
 use App\Models\User;
 
-test('Guests are redirected to login', function () {
+test('Guests are redirected to register', function () {
     $this->get('/tasks')->assertRedirect('/login');
+});
+
+test('A guest visiting the home page is sent to the register page', function () {
+    $this->get('/')->assertRedirect('/register');
+});
+
+test('A logged-in user visiting the home page ends up on the task list', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->followingRedirects()
+        ->get('/')
+        ->assertOk()
+        ->assertSee('My Tasks');
+
 });
 
 test('The owner can view their own task.', function () {

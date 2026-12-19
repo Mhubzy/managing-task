@@ -17,7 +17,7 @@ test('A logged-in user visiting the home page ends up on the task list', functio
         ->followingRedirects()
         ->get('/')
         ->assertOk()
-        ->assertSee('My Tasks');
+        ->assertViewIs('tasks.index');
 
 });
 

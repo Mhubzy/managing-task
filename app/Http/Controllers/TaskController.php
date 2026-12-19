@@ -5,14 +5,35 @@ use App\Models\Task;
 use App\Http\Requests\TaskRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
 
 
 class TaskController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $tasks = Auth::user()->tasks()->latest()->get();
-        return view('tasks.index', ['tasks' => $tasks]);
+        $allTasks = Auth::user()->tasks()->latest()->get();
+
+        $stats = [
+            'total' => $allTasks->count(),
+            'pending' => $allTasks->where('status', 'pending')->count(),
+            'completed' => $allTasks->where('status', 'completed')->count(),
+            'overdue' => $allTasks->filter(
+                fn ($task) => $task->status === 'pending' && $task->due_date?->lt(today())
+            )->count(),
+        ];
+
+        $filter = in_array($request->query('status'), ['pending', 'completed'])
+            ? $request->query('status')
+            : null;
+
+        $tasks = $filter ? $allTasks->where('status', $filter) : $allTasks;
+
+        return view('tasks.index', [
+            'tasks' => $tasks,
+            'stats' => $stats,
+            'filter' => $filter,
+        ]);
     }
 
     public function create()

@@ -25,10 +25,7 @@ class TaskController extends Controller
             )->count(),
         ];
 
-        $filter = in_array($request->query('status'), ['pending', 'completed'])
-            ? $request->query('status')
-            : null;
-
+        $filter = in_array($request->query('status'), ['pending', 'completed']) ? $request->query('status') : null;
         $tasks = $filter ? $allTasks->where('status', $filter) : $allTasks;
 
         return view('tasks.index', [
